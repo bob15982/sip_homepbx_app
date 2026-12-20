@@ -169,6 +169,7 @@ EOT
     echo
     echo "[from-trunk-${TNAME}]"
     if [ -n "${INBOUND}" ]; then
+      echo "exten => h,1,NoOp(Anruf beendet)"
       echo "exten => _.,1,NoOp(Eingehender Anruf von \${CALLERID(num)} über ${TNAME})"
       # Rufumleitung: Integration setzt die globale Variable HOMEPBX_FWD ("0" oder "1/Nummer/Sekunden")
       echo " same => n,Set(FWD=\${GLOBAL(HOMEPBX_FWD)})"

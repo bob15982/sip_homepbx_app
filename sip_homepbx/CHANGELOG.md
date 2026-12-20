@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.6.2
+- Behoben: Nach dem Auflegen lief der Ablauf für eingehende Anrufe ein zweites Mal an (Rufumleitung und Klingeln ohne Anruf). Das Auflegen wird jetzt eigens behandelt.
+
 ## 0.6.1
 - Die veralteten Optionen `forward_number` und `forward_after` sind entfernt.
 
