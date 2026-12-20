@@ -9,6 +9,8 @@ TPL=/usr/share/homepbx
 ARI_USER="$(bashio::config 'ari_user')"
 ARI_PASSWORD="$(bashio::config 'ari_password')"
 SIP_PORT="$(bashio::config 'sip_port')"
+SIP_DEBUG="no"
+if [ "$(bashio::config 'sip_debug')" = "true" ]; then SIP_DEBUG="yes"; fi
 RTP_START="$(bashio::config 'rtp_start')"
 RTP_END="$(bashio::config 'rtp_end')"
 
@@ -23,11 +25,11 @@ if [ -z "${ARI_PASSWORD}" ]; then
   ARI_PASSWORD="${GENERATED_ARI_PASSWORD}"
 fi
 
-export ARI_USER ARI_PASSWORD SIP_PORT RTP_START RTP_END
+export ARI_USER ARI_PASSWORD SIP_PORT RTP_START RTP_END SIP_DEBUG
 
 mkdir -p "${CONF}" /var/log/asterisk /var/run/asterisk /var/spool/asterisk
 for f in http.conf ari.conf pjsip.conf extensions.conf rtp.conf modules.conf logger.conf; do
-  envsubst '${ARI_USER} ${ARI_PASSWORD} ${SIP_PORT} ${RTP_START} ${RTP_END}' \
+  envsubst '${ARI_USER} ${ARI_PASSWORD} ${SIP_PORT} ${RTP_START} ${RTP_END} ${SIP_DEBUG}' \
     < "${TPL}/${f}" > "${CONF}/${f}"
 done
 chmod 640 "${CONF}/ari.conf"
@@ -237,4 +239,7 @@ bashio::log.info "Ist kein Passwort in den Optionen gesetzt, liegt das erzeugte 
   bashio::discovery "sip_homepbx" "${PAYLOAD}" > /dev/null 2>&1 || bashio::log.warning "Erkennung durch Home Assistant nicht möglich."
 ) &
 
-exec asterisk -f -U root -G root
+VERB=""
+if [ "${SIP_DEBUG}" = "yes" ]; then VERB="-vvv"; fi
+# shellcheck disable=SC2086
+exec asterisk -f -U root -G root ${VERB}
