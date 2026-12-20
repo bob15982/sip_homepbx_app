@@ -1,0 +1,39 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+set -e
+
+DATA=/config/credentials.env
+CONF=/etc/asterisk
+TPL=/usr/share/homepbx
+
+ARI_USER="$(bashio::config 'ari_user')"
+ARI_PASSWORD="$(bashio::config 'ari_password')"
+SIP_PORT="$(bashio::config 'sip_port')"
+RTP_START="$(bashio::config 'rtp_start')"
+RTP_END="$(bashio::config 'rtp_end')"
+
+# Passwort: Eingabe in den Optionen, sonst einmalig erzeugen und merken
+if [ -z "${ARI_PASSWORD}" ]; then
+  if [ ! -s "${DATA}" ]; then
+    umask 077
+    echo "GENERATED_ARI_PASSWORD=$(openssl rand -hex 24)" > "${DATA}"
+  fi
+  # shellcheck disable=SC1090
+  . "${DATA}"
+  ARI_PASSWORD="${GENERATED_ARI_PASSWORD}"
+fi
+
+export ARI_USER ARI_PASSWORD SIP_PORT RTP_START RTP_END
+
+mkdir -p "${CONF}" /var/log/asterisk /var/run/asterisk /var/spool/asterisk
+for f in http.conf ari.conf pjsip.conf extensions.conf rtp.conf modules.conf logger.conf; do
+  envsubst '${ARI_USER} ${ARI_PASSWORD} ${SIP_PORT} ${RTP_START} ${RTP_END}' \
+    < "${TPL}/${f}" > "${CONF}/${f}"
+done
+chmod 640 "${CONF}/ari.conf"
+
+bashio::log.info "SIP HomePBX gestartet."
+bashio::log.info "ARI: Port 8088, Benutzer '${ARI_USER}'. Das Passwort steht nicht im Log."
+bashio::log.info "Ist kein Passwort in den Optionen gesetzt, liegt das erzeugte in credentials.env im Konfig-Ordner der App."
+
+exec asterisk -f -U root -G root

@@ -1,0 +1,26 @@
+name: SIP HomePBX (Asterisk)
+version: "0.1.0"
+slug: sip_homepbx
+description: Haus-Telefonanlage (Asterisk) für die Integration SIP HomePBX
+url: https://github.com/bob15982/sip_homepbx_app
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: services
+boot: auto
+host_network: true
+options:
+  ari_user: homepbx
+  ari_password: ""
+  sip_port: 5060
+  rtp_start: 10000
+  rtp_end: 10100
+schema:
+  ari_user: str
+  ari_password: password?
+  sip_port: port
+  rtp_start: port
+  rtp_end: port
+map:
+  - addon_config:rw

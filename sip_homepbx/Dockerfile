@@ -1,0 +1,8 @@
+ARG BUILD_FROM=ghcr.io/home-assistant/base:latest
+FROM ${BUILD_FROM}
+
+RUN apk add --no-cache asterisk asterisk-sounds-en openssl gettext-envsubst
+
+COPY rootfs /
+
+RUN chmod a+x /etc/services.d/asterisk/run
