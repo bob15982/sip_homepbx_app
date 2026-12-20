@@ -112,9 +112,12 @@ for ((i = 0; i < TRUNK_COUNT; i++)); do
     continue
   fi
   if [ -z "${FIRST_TRUNK}" ]; then FIRST_TRUNK="${TNAME}"; FIRST_NUMBER="${TNUM}"; fi
+  # Anmeldekennung (AOR): die Rufnummer, wenn angegeben, sonst der Benutzername.
+  # Der Benutzername bleibt der Name für die Passwortprüfung.
+  TREG="${TNUM:-${TUSER}}"
   # Hinweis fürs Protokoll (ohne das Passwort selbst zu nennen)
   TPASS_LEN=${#TPASS}
-  bashio::log.info "Anschluss '${TNAME}': Benutzer '${TUSER}', Server '${THOST}', Passwort hat ${TPASS_LEN} Zeichen."
+  bashio::log.info "Anschluss '${TNAME}': Benutzer '${TUSER}', Anmeldung als '${TREG}', Server '${THOST}', Passwort hat ${TPASS_LEN} Zeichen."
   case "${TPASS}" in
     *[[:space:]]*) bashio::log.warning "Anschluss '${TNAME}': Das Passwort enthält Leerzeichen." ;;
   esac
@@ -126,8 +129,8 @@ for ((i = 0; i < TRUNK_COUNT; i++)); do
 type=registration
 outbound_auth=trunk-${TNAME}
 server_uri=sip:${THOST}
-client_uri=sip:${TUSER}@${THOST}
-contact_user=${TUSER}
+client_uri=sip:${TREG}@${THOST}
+contact_user=${TREG}
 retry_interval=60
 forbidden_retry_interval=300
 expiration=3600
@@ -150,7 +153,7 @@ disallow=all
 allow=alaw,ulaw
 outbound_auth=trunk-${TNAME}
 aors=trunk-${TNAME}
-from_user=${TUSER}
+from_user=${TREG}
 from_domain=${THOST}
 direct_media=no
 rtp_symmetric=yes
