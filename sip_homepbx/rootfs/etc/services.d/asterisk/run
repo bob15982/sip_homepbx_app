@@ -38,8 +38,10 @@ umask 077
 touch "${PW_FILE}"
 : > "${CONF}/pjsip_homepbx.conf"
 EXT_COUNT="$(bashio::config 'extensions|length')"
+EXT_NAMES=()
 for ((i = 0; i < EXT_COUNT; i++)); do
   EXT="$(bashio::config "extensions[${i}].name")"
+  EXT_NAMES+=("${EXT}")
   LABEL="$(bashio::config "extensions[${i}].label")"
   PW="$(bashio::config "extensions[${i}].password")"
   [ "${LABEL}" = "null" ] && LABEL=""
@@ -82,6 +84,132 @@ qualify_frequency=30
 EOT
 done
 chmod 640 "${CONF}/pjsip_homepbx.conf"
+
+# Anschlüsse (Trunks) -> pjsip_homepbx.conf und extensions_homepbx.conf
+DIALPLAN="${CONF}/extensions_homepbx.conf"
+: > "${DIALPLAN}"
+INBOUND=""
+for e in "${EXT_NAMES[@]}"; do
+  INBOUND="${INBOUND:+${INBOUND}&}PJSIP/${e}"
+done
+TRUNK_COUNT="$(bashio::config 'trunks|length')"
+FIRST_TRUNK=""
+FIRST_NUMBER=""
+for ((i = 0; i < TRUNK_COUNT; i++)); do
+  TNAME="$(bashio::config "trunks[${i}].name")"
+  TTYPE="$(bashio::config "trunks[${i}].type")"
+  THOST="$(bashio::config "trunks[${i}].host")"
+  TUSER="$(bashio::config "trunks[${i}].username")"
+  TPASS="$(bashio::config "trunks[${i}].password")"
+  TNUM="$(bashio::config "trunks[${i}].number")"
+  [ "${THOST}" = "null" ] && THOST=""
+  [ "${TNUM}" = "null" ] && TNUM=""
+  if [ -z "${THOST}" ] && [ "${TTYPE}" = "fritzbox" ]; then THOST="fritz.box"; fi
+  if [ -z "${THOST}" ]; then
+    bashio::log.warning "Anschluss '${TNAME}' hat keine Adresse (host) und wird übersprungen."
+    continue
+  fi
+  if [ -z "${FIRST_TRUNK}" ]; then FIRST_TRUNK="${TNAME}"; FIRST_NUMBER="${TNUM}"; fi
+  cat >> "${CONF}/pjsip_homepbx.conf" <<EOT
+
+[trunk-${TNAME}]
+type=registration
+outbound_auth=trunk-${TNAME}
+server_uri=sip:${THOST}
+client_uri=sip:${TUSER}@${THOST}
+contact_user=${TUSER}
+retry_interval=60
+forbidden_retry_interval=300
+expiration=3600
+
+[trunk-${TNAME}]
+type=auth
+auth_type=userpass
+username=${TUSER}
+password=${TPASS}
+
+[trunk-${TNAME}]
+type=aor
+contact=sip:${THOST}
+qualify_frequency=60
+
+[trunk-${TNAME}]
+type=endpoint
+context=from-trunk-${TNAME}
+disallow=all
+allow=alaw,ulaw
+outbound_auth=trunk-${TNAME}
+aors=trunk-${TNAME}
+from_user=${TUSER}
+from_domain=${THOST}
+direct_media=no
+rtp_symmetric=yes
+force_rport=yes
+rewrite_contact=yes
+
+[trunk-${TNAME}]
+type=identify
+endpoint=trunk-${TNAME}
+match=${THOST}
+EOT
+  {
+    echo
+    echo "[from-trunk-${TNAME}]"
+    if [ -n "${INBOUND}" ]; then
+      echo "exten => _.,1,NoOp(Eingehender Anruf von \${CALLERID(num)} über ${TNAME})"
+      echo " same => n,Dial(${INBOUND},45)"
+      echo " same => n,Hangup()"
+    else
+      echo "exten => _.,1,Hangup()"
+    fi
+  } >> "${DIALPLAN}.trunks"
+done
+
+ALLOW_INTL="$(bashio::config 'allow_international')"
+BLOCK_PREMIUM="$(bashio::config 'block_premium')"
+ALLOW_EMERGENCY="$(bashio::config 'allow_emergency')"
+{
+  echo "; --- Ausgehende Anrufe (erzeugt) ---"
+  if [ -n "${FIRST_TRUNK}" ]; then
+    if [ "${BLOCK_PREMIUM}" != "false" ]; then
+      for pat in _0900X. _0137X. _0190X. _+49900X. _+49137X. _+49190X. _0049900X. _0049137X. _0049190X.; do
+        echo "exten => ${pat},1,NoOp(Teures Ziel gesperrt)"
+        echo " same => n,Congestion()"
+      done
+    fi
+    if [ "${ALLOW_INTL}" != "true" ]; then
+      for pat in _00X. _+X.; do
+        echo "exten => ${pat},1,NoOp(Ausland gesperrt)"
+        echo " same => n,Congestion()"
+      done
+      for pat in _0049X. _+49X.; do
+        echo "exten => ${pat},1,Goto(homepbx-out,\${EXTEN},1)"
+      done
+    else
+      for pat in _00X. _+X.; do
+        echo "exten => ${pat},1,Goto(homepbx-out,\${EXTEN},1)"
+      done
+    fi
+    echo "exten => _0X.,1,Goto(homepbx-out,\${EXTEN},1)"
+    if [ "${ALLOW_EMERGENCY}" = "true" ]; then
+      echo "exten => 110,1,Goto(homepbx-out,110,1)"
+      echo "exten => 112,1,Goto(homepbx-out,112,1)"
+    fi
+    echo
+    echo "[homepbx-out]"
+    for pat in _X. _+X.; do
+      echo "exten => ${pat},1,NoOp(Ausgehend \${EXTEN} über ${FIRST_TRUNK})"
+      if [ -n "${FIRST_NUMBER}" ]; then echo " same => n,Set(CALLERID(num)=${FIRST_NUMBER})"; fi
+      echo " same => n,Dial(PJSIP/\${EXTEN}@trunk-${FIRST_TRUNK},60)"
+      echo " same => n,Hangup()"
+    done
+  fi
+  if [ -f "${DIALPLAN}.trunks" ]; then cat "${DIALPLAN}.trunks"; fi
+} > "${DIALPLAN}.new"
+mv "${DIALPLAN}.new" "${DIALPLAN}"
+rm -f "${DIALPLAN}.trunks"
+bashio::log.info "${TRUNK_COUNT} Anschluss/Anschlüsse eingerichtet. Ausgehend läuft über den ersten."
+
 bashio::log.info "${EXT_COUNT} Nebenstelle(n) eingerichtet. Erzeugte Passwörter stehen in extension_passwords.env im Konfig-Ordner der App."
 
 bashio::log.info "SIP HomePBX gestartet."

@@ -1,5 +1,5 @@
 name: SIP HomePBX (Asterisk)
-version: "0.3.0"
+version: "0.4.0"
 slug: sip_homepbx
 description: Haus-Telefonanlage (Asterisk) für die Integration SIP HomePBX
 url: https://github.com/bob15982/sip_homepbx_app
@@ -19,6 +19,10 @@ options:
   rtp_start: 10000
   rtp_end: 10100
   extensions: []
+  trunks: []
+  allow_international: false
+  block_premium: true
+  allow_emergency: false
 schema:
   ari_user: str
   ari_password: password?
@@ -29,5 +33,15 @@ schema:
     - name: match(^[0-9]{2,6}$)
       label: str?
       password: password?
+  trunks:
+    - name: match(^[a-z0-9]{2,16}$)
+      type: list(generic|fritzbox)
+      host: str?
+      username: str
+      password: password
+      number: str?
+  allow_international: bool
+  block_premium: bool
+  allow_emergency: bool
 map:
   - addon_config:rw
