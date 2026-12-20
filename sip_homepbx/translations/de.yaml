@@ -1,0 +1,69 @@
+configuration:
+  ari_user:
+    name: Benutzer der Verwaltungsschnittstelle
+    description: Benutzername für die Schnittstelle (ARI), mit der sich die Integration verbindet.
+  ari_password:
+    name: Passwort der Verwaltungsschnittstelle
+    description: Leer lassen, dann wird ein starkes Passwort erzeugt.
+  sip_port:
+    name: SIP-Port
+    description: Port, auf dem sich Telefone anmelden (Standard 5060).
+  rtp_start:
+    name: Sprachdaten ab Port
+    description: Erster Port für Gesprächsaudio (Standard 10000).
+  rtp_end:
+    name: Sprachdaten bis Port
+    description: Letzter Port für Gesprächsaudio (Standard 10100).
+  extensions:
+    name: Nebenstellen
+    description: Eine Nebenstelle je Telefon oder Person.
+    fields:
+      name:
+        name: Nummer
+        description: Interne Rufnummer, zum Beispiel 10.
+      label:
+        name: Bezeichnung
+        description: Anzeigename, zum Beispiel Wohnzimmer.
+      password:
+        name: Passwort
+        description: Leer lassen, dann wird eines erzeugt (steht in extension_passwords.env).
+  trunks:
+    name: Anschlüsse zum Amt
+    description: Zugang zum Telefonanbieter. Ausgehende Anrufe laufen über den ersten Anschluss.
+    fields:
+      name:
+        name: Name
+        description: Kurzer Name in Kleinbuchstaben, zum Beispiel dg.
+      type:
+        name: Art
+        description: generic für Anbieter, fritzbox für die Fritz!Box.
+      host:
+        name: Server
+        description: Adresse des Anbieters, zum Beispiel dg.voip.dg-w.de.
+      username:
+        name: Benutzername
+        description: SIP-Benutzername vom Anbieter.
+      password:
+        name: Passwort
+        description: SIP-Passwort vom Anbieter.
+      number:
+        name: Rufnummer
+        description: Eigene Rufnummer, falls der Anbieter sie zur Anmeldung braucht.
+  allow_international:
+    name: Auslandsgespräche erlauben
+    description: Aus, dann sind Nummern mit 00 oder + (außer +49) gesperrt.
+  block_premium:
+    name: Teure Nummern sperren
+    description: Sperrt 0900, 0137 und 0190.
+  allow_emergency:
+    name: Notruf 110/112 erlauben
+    description: Nur einschalten, wenn der Anbieter Notrufe zulässt.
+  sip_debug:
+    name: SIP-Protokoll ausführlich
+    description: Schreibt alle SIP-Nachrichten ins Protokoll. Nur zur Fehlersuche.
+  forward_number:
+    name: Rufumleitung – Zielnummer
+    description: Handy- oder Festnetznummer, an die weitergeleitet wird. Leer lassen, dann ist die Umleitung aus.
+  forward_after:
+    name: Rufumleitung – Wartezeit in Sekunden
+    description: Nach so vielen Sekunden ohne Annahme wird weitergeleitet (1 bis 300).

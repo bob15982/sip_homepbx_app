@@ -1,0 +1,69 @@
+configuration:
+  ari_user:
+    name: Management interface user
+    description: User name for the interface (ARI) the integration connects with.
+  ari_password:
+    name: Management interface password
+    description: Leave empty to generate a strong password.
+  sip_port:
+    name: SIP port
+    description: Port phones register on (default 5060).
+  rtp_start:
+    name: Audio ports from
+    description: First port for call audio (default 10000).
+  rtp_end:
+    name: Audio ports to
+    description: Last port for call audio (default 10100).
+  extensions:
+    name: Extensions
+    description: One extension per phone or person.
+    fields:
+      name:
+        name: Number
+        description: Internal number, for example 10.
+      label:
+        name: Label
+        description: Display name, for example Living room.
+      password:
+        name: Password
+        description: Leave empty to generate one (stored in extension_passwords.env).
+  trunks:
+    name: Trunks to the provider
+    description: Access to the phone provider. Outgoing calls use the first trunk.
+    fields:
+      name:
+        name: Name
+        description: Short lowercase name, for example dg.
+      type:
+        name: Type
+        description: generic for providers, fritzbox for the Fritz!Box.
+      host:
+        name: Server
+        description: Provider address, for example dg.voip.dg-w.de.
+      username:
+        name: User name
+        description: SIP user name from the provider.
+      password:
+        name: Password
+        description: SIP password from the provider.
+      number:
+        name: Phone number
+        description: Your own number, if the provider needs it to register.
+  allow_international:
+    name: Allow international calls
+    description: Off blocks numbers starting with 00 or + (except +49).
+  block_premium:
+    name: Block premium numbers
+    description: Blocks 0900, 0137 and 0190.
+  allow_emergency:
+    name: Allow emergency 110/112
+    description: Only turn on if the provider allows emergency calls.
+  sip_debug:
+    name: Verbose SIP log
+    description: Writes every SIP message to the log. For troubleshooting only.
+  forward_number:
+    name: Call forwarding – target number
+    description: Mobile or landline number to forward to. Leave empty to turn forwarding off.
+  forward_after:
+    name: Call forwarding – wait time in seconds
+    description: Forward after this many seconds without an answer (1 to 300).
