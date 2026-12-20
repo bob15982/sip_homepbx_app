@@ -5,4 +5,5 @@ RUN apk add --no-cache asterisk asterisk-sounds-en openssl gettext-envsubst
 
 COPY rootfs /
 
-RUN chmod a+x /etc/services.d/asterisk/run
+RUN chmod a+x /etc/services.d/asterisk/run \
+    && touch /etc/asterisk/confbridge.conf /etc/asterisk/res_parking.conf /etc/asterisk/pjsip_notify.conf

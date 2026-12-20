@@ -7,7 +7,7 @@
 ## Installation
 
 Einstellungen → Apps → App-Store → Menü (drei Punkte) → Repositories → `https://github.com/bob15982/sip_homepbx_app` hinzufügen.
-Läuft nur auf Home Assistant OS und Supervised.
+Läuft nur auf Home Assistant OS und Supervised. Hinweis: Der Marketplace (HACS) installiert keine Apps, dieses Repo wird nur über den App-Store eingebunden.
 
 ## Was die App heute macht
 
