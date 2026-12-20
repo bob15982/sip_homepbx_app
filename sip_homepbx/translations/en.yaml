@@ -61,9 +61,3 @@ configuration:
   sip_debug:
     name: Verbose SIP log
     description: Writes every SIP message to the log. For troubleshooting only.
-  forward_number:
-    name: Call forwarding (obsolete) – target number
-    description: No longer needed. Call forwarding is now set in Home Assistant (switch under SIP HomePBX).
-  forward_after:
-    name: Call forwarding (obsolete) – wait time
-    description: No longer needed, see above.
