@@ -49,15 +49,6 @@ configuration:
       number:
         name: Phone number
         description: Your own number, if the provider needs it to register.
-  allow_international:
-    name: Allow international calls
-    description: Off blocks numbers starting with 00 or + (except +49).
-  block_premium:
-    name: Block premium numbers
-    description: Blocks 0900, 0137 and 0190.
-  allow_emergency:
-    name: Allow emergency 110/112
-    description: Only turn on if the provider allows emergency calls.
   sip_debug:
     name: Verbose SIP log
     description: Writes every SIP message to the log. For troubleshooting only.

@@ -49,15 +49,6 @@ configuration:
       number:
         name: Rufnummer
         description: Eigene Rufnummer, falls der Anbieter sie zur Anmeldung braucht.
-  allow_international:
-    name: Auslandsgespräche erlauben
-    description: Aus, dann sind Nummern mit 00 oder + (außer +49) gesperrt.
-  block_premium:
-    name: Teure Nummern sperren
-    description: Sperrt 0900, 0137 und 0190.
-  allow_emergency:
-    name: Notruf 110/112 erlauben
-    description: Nur einschalten, wenn der Anbieter Notrufe zulässt.
   sip_debug:
     name: SIP-Protokoll ausführlich
     description: Schreibt alle SIP-Nachrichten ins Protokoll. Nur zur Fehlersuche.

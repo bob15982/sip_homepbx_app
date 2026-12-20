@@ -180,36 +180,33 @@ EOT
   } >> "${DIALPLAN}.trunks"
 done
 
-ALLOW_INTL="$(bashio::config 'allow_international')"
-BLOCK_PREMIUM="$(bashio::config 'block_premium')"
-ALLOW_EMERGENCY="$(bashio::config 'allow_emergency')"
 {
   echo "; --- Ausgehende Anrufe (erzeugt) ---"
+  echo "; Sperren: Die Integration setzt HOMEPBX_ALLOW_INTL, HOMEPBX_ALLOW_PREMIUM und"
+  echo "; HOMEPBX_ALLOW_EMERGENCY auf \"1\" (erlaubt). Ohne Wert ist alles gesperrt."
   if [ -n "${FIRST_TRUNK}" ]; then
-    if [ "${BLOCK_PREMIUM}" != "false" ]; then
-      for pat in _0900X. _0137X. _0190X. _+49900X. _+49137X. _+49190X. _0049900X. _0049137X. _0049190X.; do
-        echo "exten => ${pat},1,NoOp(Teures Ziel gesperrt)"
-        echo " same => n,Congestion()"
-      done
-    fi
-    if [ "${ALLOW_INTL}" != "true" ]; then
-      for pat in _00X. _+X.; do
-        echo "exten => ${pat},1,NoOp(Ausland gesperrt)"
-        echo " same => n,Congestion()"
-      done
-      for pat in _0049X. _+49X.; do
-        echo "exten => ${pat},1,Goto(homepbx-out,\${EXTEN},1)"
-      done
-    else
-      for pat in _00X. _+X.; do
-        echo "exten => ${pat},1,Goto(homepbx-out,\${EXTEN},1)"
-      done
-    fi
+    for pat in _0900X. _0137X. _0190X. _+49900X. _+49137X. _+49190X. _0049900X. _0049137X. _0049190X.; do
+      echo "exten => ${pat},1,GotoIf(\$[\"\${GLOBAL(HOMEPBX_ALLOW_PREMIUM)}\" = \"1\"]?go)"
+      echo " same => n,NoOp(Teures Ziel gesperrt)"
+      echo " same => n,Congestion()"
+      echo " same => n(go),Goto(homepbx-out,\${EXTEN},1)"
+    done
+    for pat in _00X. _+X.; do
+      echo "exten => ${pat},1,GotoIf(\$[\"\${GLOBAL(HOMEPBX_ALLOW_INTL)}\" = \"1\"]?go)"
+      echo " same => n,NoOp(Ausland gesperrt)"
+      echo " same => n,Congestion()"
+      echo " same => n(go),Goto(homepbx-out,\${EXTEN},1)"
+    done
+    for pat in _0049X. _+49X.; do
+      echo "exten => ${pat},1,Goto(homepbx-out,\${EXTEN},1)"
+    done
     echo "exten => _0X.,1,Goto(homepbx-out,\${EXTEN},1)"
-    if [ "${ALLOW_EMERGENCY}" = "true" ]; then
-      echo "exten => 110,1,Goto(homepbx-out,110,1)"
-      echo "exten => 112,1,Goto(homepbx-out,112,1)"
-    fi
+    for num in 110 112; do
+      echo "exten => ${num},1,GotoIf(\$[\"\${GLOBAL(HOMEPBX_ALLOW_EMERGENCY)}\" = \"1\"]?go)"
+      echo " same => n,NoOp(Notruf nicht freigegeben)"
+      echo " same => n,Congestion()"
+      echo " same => n(go),Goto(homepbx-out,${num},1)"
+    done
     echo
     echo "[homepbx-out]"
     for pat in _X. _+X.; do
