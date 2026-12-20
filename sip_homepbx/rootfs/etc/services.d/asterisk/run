@@ -88,4 +88,17 @@ bashio::log.info "SIP HomePBX gestartet."
 bashio::log.info "ARI: Port 8088, Benutzer '${ARI_USER}'. Das Passwort steht nicht im Log."
 bashio::log.info "Ist kein Passwort in den Optionen gesetzt, liegt das erzeugte in credentials.env im Konfig-Ordner der App."
 
+# Der Integration Bescheid geben (Supervisor-Erkennung), sobald ARI antwortet
+(
+  for _ in $(seq 1 60); do
+    if curl -sf -u "${ARI_USER}:${ARI_PASSWORD}" http://127.0.0.1:8088/ari/asterisk/info > /dev/null; then
+      break
+    fi
+    sleep 2
+  done
+  PAYLOAD="$(jq -n --arg h "$(bashio::addon.ip_address)" --arg u "${ARI_USER}" --arg p "${ARI_PASSWORD}" \
+    '{host: $h, port: 8088, username: $u, password: $p}')"
+  bashio::discovery "sip_homepbx" "${PAYLOAD}" > /dev/null 2>&1 || bashio::log.warning "Erkennung durch Home Assistant nicht möglich."
+) &
+
 exec asterisk -f -U root -G root
