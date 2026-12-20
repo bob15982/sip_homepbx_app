@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.7.0
+- Neu: Fernwahl. Eine freigegebene Handynummer ruft die Festnetznummer an, die Anlage nimmt ab und fragt nach der PIN. Danach kommt ein Freiton und man wählt die Zielnummer (mit # abschließen). Mit 0 klingeln die Telefone im Haus.
+- Es gelten dieselben Sperren wie sonst (Ausland, teure Nummern, Notruf). Als Absender erscheint die Festnetznummer.
+- Nach 6 falschen PINs ist die Fernwahl gesperrt, ein Gespräch dauert höchstens eine Stunde.
+- Die Einstellungen (Schalter, PIN, erlaubte Nummern) liegen in der Integration SIP HomePBX ab Version 0.7.0, nicht in der App.
+- Behoben: Nach dem Auflegen lief der Dialplan teilweise noch einmal weiter (Anweisung h unvollständig).
+- Anschlüsse erkennen Wähltöne (DTMF) jetzt automatisch (dtmf_mode=auto).
+
 ## 0.6.2
 - Behoben: Nach dem Auflegen lief der Ablauf für eingehende Anrufe ein zweites Mal an (Rufumleitung und Klingeln ohne Anruf). Das Auflegen wird jetzt eigens behandelt.
 

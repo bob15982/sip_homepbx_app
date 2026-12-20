@@ -19,6 +19,7 @@ Läuft nur auf Home Assistant OS und Supervised. Hinweis: Der Marketplace (HACS)
 - Anschlüsse zum Amt: unter `trunks` Name (z. B. `fritz`), Typ (`fritzbox` oder `generic`), Adresse, Benutzer und Passwort eintragen. Bei der Fritz!Box legst du vorher unter Telefonie → Telefoniegeräte ein "IP-Telefon" an (Benutzername und Passwort daraus). Eingehende Anrufe klingeln bei allen Nebenstellen, ausgehende laufen über den ersten Anschluss
 - Wählen nach außen: Nummer mit 0 oder +49 am Anfang. Teure Nummern (0900, 0137, 0190) und das Ausland sind standardmäßig gesperrt (`block_premium`, `allow_international`). Notruf 110/112 ist aus, bis du `allow_emergency` einschaltest
 - Rufumleitung: wird in Home Assistant eingestellt (Schalter, Zielnummer und Wartezeit bei der Integration SIP HomePBX). Die App liest den Stand aus der Anlage; ist nichts gesetzt, ist die Umleitung aus
+- Fernwahl: Von einer freigegebenen Handynummer die Festnetznummer anrufen, PIN eingeben, Zielnummer wählen. Schalter, PIN und erlaubte Nummern stehen in der Integration SIP HomePBX (ab 0.7.0). Es gelten die Sperren der App.
 - Weitere Anschluss-Typen kommen später
 
 ## Sicherheit

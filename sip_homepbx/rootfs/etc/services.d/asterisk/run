@@ -155,6 +155,7 @@ outbound_auth=trunk-${TNAME}
 aors=trunk-${TNAME}
 from_user=${TREG}
 from_domain=${THOST}
+dtmf_mode=auto
 direct_media=no
 rtp_symmetric=yes
 force_rport=yes
@@ -169,19 +170,10 @@ EOT
     echo
     echo "[from-trunk-${TNAME}]"
     if [ -n "${INBOUND}" ]; then
-      echo "exten => h,1,NoOp(Anruf beendet)"
-      echo "exten => _.,1,NoOp(Eingehender Anruf von \${CALLERID(num)} über ${TNAME})"
-      # Rufumleitung: Integration setzt die globale Variable HOMEPBX_FWD ("0" oder "1/Nummer/Sekunden")
-      echo " same => n,Set(FWD=\${GLOBAL(HOMEPBX_FWD)})"
-      echo " same => n,GotoIf(\$[\"\${FWD:0:1}\" = \"1\"]?fwd)"
-      echo " same => n,Dial(${INBOUND},45)"
-      echo " same => n,Hangup()"
-      echo " same => n(fwd),Dial(${INBOUND},\${CUT(FWD,/,3)})"
-      echo " same => n,GotoIf(\$[\"\${DIALSTATUS}\" = \"ANSWER\"]?done)"
-      echo " same => n,NoOp(Rufumleitung nach \${CUT(FWD,/,2)})"
-      if [ -n "${FIRST_NUMBER}" ]; then echo " same => n,Set(CALLERID(num)=${FIRST_NUMBER})"; fi
-      echo " same => n,Dial(PJSIP/\${CUT(FWD,/,2)}@trunk-${FIRST_TRUNK},60)"
-      echo " same => n(done),Hangup()"
+      CID_SET="NoOp()"
+      if [ -n "${FIRST_NUMBER}" ]; then CID_SET="Set(CALLERID(num)=${FIRST_NUMBER})"; fi
+      TRUNK_NAME="${TNAME}" INBOUND_DIAL="${INBOUND}" CID_SET="${CID_SET}" FIRST_TRUNK="${FIRST_TRUNK}" \
+        envsubst '${TRUNK_NAME} ${INBOUND_DIAL} ${CID_SET} ${FIRST_TRUNK}' < "${TPL}/inbound.tpl"
     else
       echo "exten => _.,1,Hangup()"
     fi
