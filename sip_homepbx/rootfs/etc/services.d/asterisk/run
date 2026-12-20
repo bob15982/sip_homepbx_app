@@ -32,6 +32,58 @@ for f in http.conf ari.conf pjsip.conf extensions.conf rtp.conf modules.conf log
 done
 chmod 640 "${CONF}/ari.conf"
 
+# Nebenstellen aus den Optionen -> pjsip_homepbx.conf
+PW_FILE=/config/extension_passwords.env
+umask 077
+touch "${PW_FILE}"
+: > "${CONF}/pjsip_homepbx.conf"
+EXT_COUNT="$(bashio::config 'extensions|length')"
+for ((i = 0; i < EXT_COUNT; i++)); do
+  EXT="$(bashio::config "extensions[${i}].name")"
+  LABEL="$(bashio::config "extensions[${i}].label")"
+  PW="$(bashio::config "extensions[${i}].password")"
+  [ "${LABEL}" = "null" ] && LABEL=""
+  [ "${PW}" = "null" ] && PW=""
+  [ -z "${LABEL}" ] && LABEL="Nebenstelle ${EXT}"
+  if [ -z "${PW}" ]; then
+    PW="$(grep "^${EXT}=" "${PW_FILE}" | head -n1 | cut -d= -f2- || true)"
+    if [ -z "${PW}" ]; then
+      PW="$(openssl rand -hex 12)"
+      echo "${EXT}=${PW}" >> "${PW_FILE}"
+    fi
+  fi
+  cat >> "${CONF}/pjsip_homepbx.conf" <<EOT
+
+[${EXT}]
+type=endpoint
+context=from-internal
+disallow=all
+allow=g722,alaw,ulaw
+auth=${EXT}
+aors=${EXT}
+callerid="${LABEL}" <${EXT}>
+direct_media=no
+rtp_symmetric=yes
+force_rport=yes
+rewrite_contact=yes
+
+[${EXT}]
+type=auth
+auth_type=userpass
+username=${EXT}
+password=${PW}
+
+[${EXT}]
+type=aor
+max_contacts=5
+remove_existing=no
+remove_unavailable=yes
+qualify_frequency=30
+EOT
+done
+chmod 640 "${CONF}/pjsip_homepbx.conf"
+bashio::log.info "${EXT_COUNT} Nebenstelle(n) eingerichtet. Erzeugte Passwörter stehen in extension_passwords.env im Konfig-Ordner der App."
+
 bashio::log.info "SIP HomePBX gestartet."
 bashio::log.info "ARI: Port 8088, Benutzer '${ARI_USER}'. Das Passwort steht nicht im Log."
 bashio::log.info "Ist kein Passwort in den Optionen gesetzt, liegt das erzeugte in credentials.env im Konfig-Ordner der App."

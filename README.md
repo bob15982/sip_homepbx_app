@@ -14,7 +14,8 @@ Läuft nur auf Home Assistant OS und Supervised. Hinweis: Der Marketplace (HACS)
 - Startet Asterisk mit Host-Netzwerk (SIP auf Port 5060, RTP 10000–10100)
 - Schaltet die Verwaltungsschnittstelle ARI an (Port 8088) mit Benutzer und starkem Passwort
 - Ist kein Passwort in den Optionen gesetzt, wird eines erzeugt und in `credentials.env` im Konfig-Ordner der App abgelegt
-- Nebenstellen und Anschlüsse kommen in späteren Versionen von der Integration
+- Nebenstellen: unter Konfiguration → `extensions` Nummer (z. B. 10), optional Name und Passwort eintragen. Ohne Passwort wird eines erzeugt und in `extension_passwords.env` im Konfig-Ordner der App abgelegt
+- Anschlüsse (Trunks) kommen in späteren Versionen
 
 ## Sicherheit
 
