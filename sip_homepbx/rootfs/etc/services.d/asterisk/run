@@ -94,15 +94,6 @@ INBOUND=""
 for e in "${EXT_NAMES[@]}"; do
   INBOUND="${INBOUND:+${INBOUND}&}PJSIP/${e}"
 done
-FWD_NUMBER="$(bashio::config 'forward_number')"
-[ "${FWD_NUMBER}" = "null" ] && FWD_NUMBER=""
-FWD_NUMBER="${FWD_NUMBER//[^0-9+]/}"
-RING_SECONDS="$(bashio::config 'forward_after')"
-case "${RING_SECONDS}" in ''|*[!0-9]*) RING_SECONDS=20 ;; esac
-[ "${RING_SECONDS}" -lt 1 ] && RING_SECONDS=1
-if [ -n "${FWD_NUMBER}" ]; then
-  bashio::log.info "Rufumleitung: nach ${RING_SECONDS} Sekunden ohne Annahme an ${FWD_NUMBER}."
-fi
 TRUNK_COUNT="$(bashio::config 'trunks|length')"
 FIRST_TRUNK=""
 FIRST_NUMBER=""
@@ -179,16 +170,17 @@ EOT
     echo "[from-trunk-${TNAME}]"
     if [ -n "${INBOUND}" ]; then
       echo "exten => _.,1,NoOp(Eingehender Anruf von \${CALLERID(num)} über ${TNAME})"
-      echo " same => n,Dial(${INBOUND},${RING_SECONDS})"
-      if [ -n "${FWD_NUMBER}" ] && [ -n "${FIRST_TRUNK}" ]; then
-        echo " same => n,GotoIf(\$[\"\${DIALSTATUS}\" = \"ANSWER\"]?done)"
-        echo " same => n,NoOp(Rufumleitung nach ${FWD_NUMBER})"
-        if [ -n "${FIRST_NUMBER}" ]; then echo " same => n,Set(CALLERID(num)=${FIRST_NUMBER})"; fi
-        echo " same => n,Dial(PJSIP/${FWD_NUMBER}@trunk-${FIRST_TRUNK},60)"
-        echo " same => n(done),Hangup()"
-      else
-        echo " same => n,Hangup()"
-      fi
+      # Rufumleitung: Integration setzt die globale Variable HOMEPBX_FWD ("0" oder "1/Nummer/Sekunden")
+      echo " same => n,Set(FWD=\${GLOBAL(HOMEPBX_FWD)})"
+      echo " same => n,GotoIf(\$[\"\${FWD:0:1}\" = \"1\"]?fwd)"
+      echo " same => n,Dial(${INBOUND},45)"
+      echo " same => n,Hangup()"
+      echo " same => n(fwd),Dial(${INBOUND},\${CUT(FWD,/,3)})"
+      echo " same => n,GotoIf(\$[\"\${DIALSTATUS}\" = \"ANSWER\"]?done)"
+      echo " same => n,NoOp(Rufumleitung nach \${CUT(FWD,/,2)})"
+      if [ -n "${FIRST_NUMBER}" ]; then echo " same => n,Set(CALLERID(num)=${FIRST_NUMBER})"; fi
+      echo " same => n,Dial(PJSIP/\${CUT(FWD,/,2)}@trunk-${FIRST_TRUNK},60)"
+      echo " same => n(done),Hangup()"
     else
       echo "exten => _.,1,Hangup()"
     fi

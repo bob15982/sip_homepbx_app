@@ -62,8 +62,8 @@ configuration:
     name: SIP-Protokoll ausführlich
     description: Schreibt alle SIP-Nachrichten ins Protokoll. Nur zur Fehlersuche.
   forward_number:
-    name: Rufumleitung – Zielnummer
-    description: Handy- oder Festnetznummer, an die weitergeleitet wird. Leer lassen, dann ist die Umleitung aus.
+    name: Rufumleitung (veraltet) – Zielnummer
+    description: Nicht mehr nötig. Die Rufumleitung stellst du jetzt in Home Assistant ein (Schalter bei SIP HomePBX).
   forward_after:
-    name: Rufumleitung – Wartezeit in Sekunden
-    description: Nach so vielen Sekunden ohne Annahme wird weitergeleitet (1 bis 300).
+    name: Rufumleitung (veraltet) – Wartezeit
+    description: Nicht mehr nötig, siehe oben.

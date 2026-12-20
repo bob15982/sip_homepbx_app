@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.6.0
+- Die Rufumleitung wird jetzt in Home Assistant geschaltet (Integration SIP HomePBX 0.6.0 nötig). Die Anlage übernimmt Schalter, Zielnummer und Wartezeit von dort.
+- Die Optionen `forward_number` und `forward_after` in der App sind veraltet und ohne Wirkung.
+
 ## 0.5.2
 - Nur Änderungsprotokoll ergänzt.
 
