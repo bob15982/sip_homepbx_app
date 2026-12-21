@@ -95,6 +95,8 @@ for e in "${EXT_NAMES[@]}"; do
   INBOUND="${INBOUND:+${INBOUND}&}PJSIP/${e}"
 done
 TRUNK_COUNT="$(bashio::config 'trunks|length')"
+TRUNK_NAMES=()
+TRUNK_TYPES=()
 FIRST_TRUNK=""
 FIRST_NUMBER=""
 for ((i = 0; i < TRUNK_COUNT; i++)); do
@@ -106,11 +108,33 @@ for ((i = 0; i < TRUNK_COUNT; i++)); do
   TNUM="$(bashio::config "trunks[${i}].number")"
   [ "${THOST}" = "null" ] && THOST=""
   [ "${TNUM}" = "null" ] && TNUM=""
-  if [ -z "${THOST}" ] && [ "${TTYPE}" = "fritzbox" ]; then THOST="fritz.box"; fi
+  # Anbieter-Vorlagen: Server und Hinweis je Anbieter (der Server aus den Optionen hat Vorrang)
+  PRESET_HOST=""
+  PRESET_HINT=""
+  case "${TTYPE}" in
+    fritzbox) PRESET_HOST="fritz.box"
+      PRESET_HINT="FRITZ!Box: Benutzername und Passwort eines IP-Telefons, das in der FRITZ!Box unter Telefoniegeräte angelegt ist." ;;
+    deutsche_glasfaser) PRESET_HOST="dg.voip.dg-w.de"
+      PRESET_HINT="Deutsche Glasfaser: SIP-Benutzername und -Passwort stehen im Kundenportal oder in der DG-App." ;;
+    telekom) PRESET_HOST="tel.t-online.de"
+      PRESET_HINT="Telekom: Rufnummer im Format +49..., Benutzername anonymous@t-online.de oder die Telekom-E-Mail-Adresse." ;;
+    1und1) PRESET_HOST="sip.1und1.de"
+      PRESET_HINT="1&1: Rufnummer und Benutzername im Format 49<Vorwahl ohne 0><Nummer>, Passwort ist das Telefonie-Passwort." ;;
+    o2) PRESET_HOST="sip.alice-voip.de"
+      PRESET_HINT="o2: Benutzername im Format 49<Vorwahl ohne 0><Nummer>, Passwort laut o2-Zugangsdaten." ;;
+    sipgate) PRESET_HOST="sipgate.de"
+      PRESET_HINT="sipgate: Benutzername ist die SIP-ID, Passwort das SIP-Passwort (beides im sipgate-Konto). Für sipgate Trunking den Server sipconnect.sipgate.de eintragen." ;;
+    vodafone)
+      PRESET_HINT="Vodafone: Server aus den Zugangsdaten übernehmen (Kabel zum Beispiel sip.kabelfon.vodafone.de). Vodafone gibt SIP-Daten nur bei eigenem Router heraus." ;;
+  esac
+  if [ -z "${THOST}" ]; then THOST="${PRESET_HOST}"; fi
   if [ -z "${THOST}" ]; then
-    bashio::log.warning "Anschluss '${TNAME}' hat keine Adresse (host) und wird übersprungen."
+    bashio::log.warning "Anschluss '${TNAME}' hat keine Adresse (host) und wird übersprungen. ${PRESET_HINT}"
     continue
   fi
+  TRUNK_NAMES+=("${TNAME}")
+  TRUNK_TYPES+=("${TTYPE}")
+  if [ -n "${PRESET_HINT}" ]; then bashio::log.info "Anschluss '${TNAME}': ${PRESET_HINT}"; fi
   if [ -z "${FIRST_TRUNK}" ]; then FIRST_TRUNK="${TNAME}"; FIRST_NUMBER="${TNUM}"; fi
   # Anmeldekennung (AOR): die Rufnummer, wenn angegeben, sonst der Benutzername.
   # Der Benutzername bleibt der Name für die Passwortprüfung.
@@ -240,6 +264,29 @@ bashio::log.info "Ist kein Passwort in den Optionen gesetzt, liegt das erzeugte 
     '{host: $h, port: 8088, username: $u, password: $p}')"
   bashio::discovery "sip_homepbx" "${PAYLOAD}" > /dev/null 2>&1 || bashio::log.warning "Erkennung durch Home Assistant nicht möglich."
 ) &
+
+# Anmeldestatus der Anschlüsse regelmäßig als globale Variable bereitstellen.
+# Die Integration liest HOMEPBX_REG_<name> (Registered, Rejected, Unregistered, ...)
+# und HOMEPBX_PROV_<name> (Anbieter-Vorlage) und erklärt Fehler in Klartext.
+if [ "${#TRUNK_NAMES[@]}" -gt 0 ]; then
+  (
+    for _ in $(seq 1 60); do
+      asterisk -rx "core waitfullybooted" > /dev/null 2>&1 && break
+      sleep 2
+    done
+    while true; do
+      REGS="$(asterisk -rx "pjsip show registrations" 2>/dev/null || true)"
+      for idx in "${!TRUNK_NAMES[@]}"; do
+        n="${TRUNK_NAMES[${idx}]}"
+        st="$(printf '%s\n' "${REGS}" | awk -v key="trunk-${n}/" 'index($0, key) { for (i = 2; i <= NF; i++) if ($i ~ /^(Registered|Unregistered|Rejected|Stopped)$/) { print $i; exit } }')"
+        [ -z "${st}" ] && st="Unknown"
+        asterisk -rx "dialplan set global HOMEPBX_REG_${n} ${st}" > /dev/null 2>&1 || true
+        asterisk -rx "dialplan set global HOMEPBX_PROV_${n} ${TRUNK_TYPES[${idx}]}" > /dev/null 2>&1 || true
+      done
+      sleep 15
+    done
+  ) &
+fi
 
 VERB=""
 if [ "${SIP_DEBUG}" = "yes" ]; then VERB="-vvv"; fi

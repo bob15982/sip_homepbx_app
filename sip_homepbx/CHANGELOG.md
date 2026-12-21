@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.0
+- Neu: Anbieter-Vorlagen. Bei einem Anschluss die Art wählen (deutsche_glasfaser, telekom, vodafone, 1und1, o2, sipgate, fritzbox), dann sind Server und Hinweise vorbelegt. Der Server muss nicht mehr eingetragen werden. generic bleibt für alle anderen Anbieter. Ein eingetragener Server hat immer Vorrang.
+- Im Protokoll steht beim Start je Anschluss ein Hinweis, welche Zugangsdaten der Anbieter erwartet (zum Beispiel Rufnummer im Format +49 bei der Telekom).
+- Neu: Die App meldet den echten Anmeldestatus jedes Anschlusses (angemeldet, abgelehnt, nicht angemeldet) alle 15 Sekunden an die Integration SIP HomePBX (ab 0.9.0), die ihn in Klartext erklärt.
+- Vodafone hat keinen festen Server vorbelegt, weil er je Anschluss verschieden ist. Er steht in den Zugangsdaten von Vodafone.
+
 ## 0.8.0
 - Die Sperren (Ausland, teure Nummern, Notruf 110/112) werden jetzt in Home Assistant bei der Integration SIP HomePBX (ab 0.8.0) geschaltet, nicht mehr in der App. Die Optionen `allow_international`, `block_premium` und `allow_emergency` sind entfallen.
 - Solange die Integration nichts gemeldet hat (z. B. kurz nach dem Start der App), ist alles gesperrt.

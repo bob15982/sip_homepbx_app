@@ -35,11 +35,11 @@ configuration:
         name: Name
         description: Kurzer Name in Kleinbuchstaben, zum Beispiel dg.
       type:
-        name: Art
-        description: generic für Anbieter, fritzbox für die Fritz!Box.
+        name: Anbieter
+        description: Anbieter wählen, dann sind Server und Hinweise vorbelegt. generic für andere Anbieter, fritzbox für die FRITZ!Box.
       host:
         name: Server
-        description: Adresse des Anbieters, zum Beispiel dg.voip.dg-w.de.
+        description: Nur nötig bei generic oder wenn der Anbieter einen anderen Server nennt. Bei den Vorlagen leer lassen.
       username:
         name: Benutzername
         description: SIP-Benutzername vom Anbieter.

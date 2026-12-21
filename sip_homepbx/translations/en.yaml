@@ -35,11 +35,11 @@ configuration:
         name: Name
         description: Short lowercase name, for example dg.
       type:
-        name: Type
-        description: generic for providers, fritzbox for the Fritz!Box.
+        name: Provider
+        description: Pick a provider to prefill server and hints. generic for other providers, fritzbox for the FRITZ!Box.
       host:
         name: Server
-        description: Provider address, for example dg.voip.dg-w.de.
+        description: Only needed for generic or if the provider names another server. Leave empty for the presets.
       username:
         name: User name
         description: SIP user name from the provider.
