@@ -1,5 +1,8 @@
 # Änderungen
 
+## Hinweis (ohne neue App-Version)
+- Anschlüsse, Nebenstellen und das SIP-Protokoll lassen sich jetzt in der Integration SIP HomePBX (ab 0.12.0) einstellen: Einstellungen → Geräte & Dienste → SIP HomePBX → Konfigurieren. Die Integration schreibt die Werte in diese App und startet sie neu. Die App muss nur noch geöffnet werden, um das Protokoll zu lesen. Die Einstellungen hier in der App funktionieren weiter wie bisher.
+
 ## 0.9.0
 - Neu: Anbieter-Vorlagen. Bei einem Anschluss die Art wählen (deutsche_glasfaser, telekom, vodafone, 1und1, o2, sipgate, fritzbox), dann sind Server und Hinweise vorbelegt. Der Server muss nicht mehr eingetragen werden. generic bleibt für alle anderen Anbieter. Ein eingetragener Server hat immer Vorrang.
 - Im Protokoll steht beim Start je Anschluss ein Hinweis, welche Zugangsdaten der Anbieter erwartet (zum Beispiel Rufnummer im Format +49 bei der Telekom).
