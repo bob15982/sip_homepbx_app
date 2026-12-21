@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.10.1
+- Behoben: Bei ausgehenden Anrufen war am Telefon (zum Beispiel DECT an der FRITZ!Box) kein Freizeichen zu hören, obwohl der Anruf durchging. Die Anlage erzeugt jetzt selbst ein Freizeichen, bis der Angerufene abnimmt.
+
 ## 0.10.0
 - Neu: Rufnummer unterdrücken. Schaltet die Integration SIP HomePBX (ab 0.14.0) das ein, gehen alle ausgehenden Anrufe ohne Absendernummer raus (Anrufer-ID „unterdrückt"). Das gilt für alle Nebenstellen, auch für DECT-Telefone an einer FRITZ!Box.
 - Die Anschlüsse senden dazu die Kennung im Kopf des Anrufs (P-Asserted-Identity) mit, wie es Anbieter für die Unterdrückung erwarten.

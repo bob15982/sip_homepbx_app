@@ -240,10 +240,10 @@ done
       echo "exten => ${pat},1,NoOp(Ausgehend \${EXTEN} über ${FIRST_TRUNK})"
       if [ -n "${FIRST_NUMBER}" ]; then echo " same => n,Set(CALLERID(num)=${FIRST_NUMBER})"; fi
       echo " same => n,GotoIf(\$[\"\${GLOBAL(HOMEPBX_CLIR)}\" = \"1\"]?hide)"
-      echo " same => n,Dial(PJSIP/\${EXTEN}@trunk-${FIRST_TRUNK},60)"
+      echo " same => n,Dial(PJSIP/\${EXTEN}@trunk-${FIRST_TRUNK},60,r)"
       echo " same => n,Hangup()"
       echo " same => n(hide),Set(CALLERID(pres)=prohib)"
-      echo " same => n,Dial(PJSIP/\${EXTEN}@trunk-${FIRST_TRUNK},60)"
+      echo " same => n,Dial(PJSIP/\${EXTEN}@trunk-${FIRST_TRUNK},60,r)"
       echo " same => n,Hangup()"
     done
   fi
