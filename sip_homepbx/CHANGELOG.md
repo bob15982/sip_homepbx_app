@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.10.0
+- Neu: Rufnummer unterdrücken. Schaltet die Integration SIP HomePBX (ab 0.14.0) das ein, gehen alle ausgehenden Anrufe ohne Absendernummer raus (Anrufer-ID „unterdrückt"). Das gilt für alle Nebenstellen, auch für DECT-Telefone an einer FRITZ!Box.
+- Die Anschlüsse senden dazu die Kennung im Kopf des Anrufs (P-Asserted-Identity) mit, wie es Anbieter für die Unterdrückung erwarten.
+- Ohne Meldung der Integration bleibt die Nummer sichtbar wie bisher.
+
 ## Hinweis (ohne neue App-Version)
 - Anschlüsse, Nebenstellen und das SIP-Protokoll lassen sich jetzt in der Integration SIP HomePBX (ab 0.12.0) einstellen: Einstellungen → Geräte & Dienste → SIP HomePBX → Konfigurieren. Die Integration schreibt die Werte in diese App und startet sie neu. Die App muss nur noch geöffnet werden, um das Protokoll zu lesen. Die Einstellungen hier in der App funktionieren weiter wie bisher.
 

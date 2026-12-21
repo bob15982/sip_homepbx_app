@@ -179,6 +179,8 @@ outbound_auth=trunk-${TNAME}
 aors=trunk-${TNAME}
 from_user=${TREG}
 from_domain=${THOST}
+send_pai=yes
+trust_id_outbound=yes
 dtmf_mode=auto
 direct_media=no
 rtp_symmetric=yes
@@ -208,6 +210,7 @@ done
   echo "; --- Ausgehende Anrufe (erzeugt) ---"
   echo "; Sperren: Die Integration setzt HOMEPBX_ALLOW_INTL, HOMEPBX_ALLOW_PREMIUM und"
   echo "; HOMEPBX_ALLOW_EMERGENCY auf \"1\" (erlaubt). Ohne Wert ist alles gesperrt."
+  echo "; Rufnummer unterdrücken: HOMEPBX_CLIR = \"1\" (von der Integration gesetzt)."
   if [ -n "${FIRST_TRUNK}" ]; then
     for pat in _0900X. _0137X. _0190X. _+49900X. _+49137X. _+49190X. _0049900X. _0049137X. _0049190X.; do
       echo "exten => ${pat},1,GotoIf(\$[\"\${GLOBAL(HOMEPBX_ALLOW_PREMIUM)}\" = \"1\"]?go)"
@@ -236,6 +239,10 @@ done
     for pat in _X. _+X.; do
       echo "exten => ${pat},1,NoOp(Ausgehend \${EXTEN} über ${FIRST_TRUNK})"
       if [ -n "${FIRST_NUMBER}" ]; then echo " same => n,Set(CALLERID(num)=${FIRST_NUMBER})"; fi
+      echo " same => n,GotoIf(\$[\"\${GLOBAL(HOMEPBX_CLIR)}\" = \"1\"]?hide)"
+      echo " same => n,Dial(PJSIP/\${EXTEN}@trunk-${FIRST_TRUNK},60)"
+      echo " same => n,Hangup()"
+      echo " same => n(hide),Set(CALLERID(pres)=prohib)"
       echo " same => n,Dial(PJSIP/\${EXTEN}@trunk-${FIRST_TRUNK},60)"
       echo " same => n,Hangup()"
     done
