@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.10.5
+- Rufumleitung: Die Zielnummer wird vor dem Wählen in die Schreibweise mit 0 umgerechnet (aus +49151… wird 0151…), so wie bei normalen Anrufen. Der Anbieter hatte die Schreibweise mit + abgewiesen („Besetzt").
+- Rufumleitung: Der Anrufer hört jetzt den Rufton, solange die Zielnummer klingelt.
+
 ## 0.10.4
 - Behoben: Nach einem Neustart der App blieben Telefone wie das DECT-Telefon an der FRITZ!Box lange abgemeldet, und Anrufe klingelten dort nicht. Die Nebenstellen melden sich jetzt spätestens alle 5 Minuten neu an und sind nach einem Neustart schnell wieder erreichbar.
 

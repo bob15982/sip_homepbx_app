@@ -22,7 +22,11 @@ exten => _.,1,NoOp(Eingehender Anruf von ${CALLERID(num)} über ${TRUNK_NAME})
  same => n,GotoIf($["${DIALSTATUS}" = "ANSWER"]?done)
  same => n,NoOp(Rufumleitung nach ${CUT(FWD,/,2)})
  same => n,${CID_SET}
- same => n,Dial(PJSIP/${CUT(FWD,/,2)}@trunk-${FIRST_TRUNK},60)
+ same => n,Set(FNUM=${FILTER(0-9+,${CUT(FWD,/,2)})})
+ same => n,Set(FNUM=${IF($["${FNUM:0:3}" = "+49"]?0${FNUM:3}:${FNUM})})
+ same => n,Set(FNUM=${IF($["${FNUM:0:4}" = "0049"]?0${FNUM:4}:${FNUM})})
+ same => n,Set(FNUM=${IF($["${FNUM:0:1}" = "+"]?00${FNUM:1}:${FNUM})})
+ same => n,Dial(PJSIP/${FNUM}@trunk-${FIRST_TRUNK},60,r)
  same => n(done),Hangup()
 ; Fernwahl: PIN abfragen, dann die Zielnummer. Es gelten dieselben Sperren wie intern.
  same => n(remote),Log(NOTICE,Fernwahl: Anruf von ${CID})
