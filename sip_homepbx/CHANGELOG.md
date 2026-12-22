@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.10.3
+- Fernwahl: Die Aufforderungstöne für PIN und Zielnummer waren zu kurz und gingen am Handy unter. Jetzt piept es wiederholt, bis du die Eingabe beginnst (PIN: hoher Piepton, Zielnummer: tieferer, längerer Ton). Die Anlage wartet nach dem Abnehmen zwei Sekunden, bevor die Töne starten.
+
 ## 0.10.2
 - Behoben: Bei der Fernwahl brach die PIN-Abfrage sofort ab, sodass jede PIN als falsch galt. Der Aufforderungston war falsch angegeben. Die Anlage spielt jetzt einen kurzen Ton und wartet dann auf die Eingabe von PIN und Zielnummer.
 
