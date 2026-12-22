@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.10.8
+- Rufumleitung (Versuch): Der Anruf wird jetzt zuerst per SIP-Weiterleitung (302) an den Anbieter zurückgegeben, damit dieser die Umleitung selbst ausführt. Klappt das nicht, läuft wie bisher die Umleitung über die Telefonanlage.
+
 ## 0.10.7
 - Rufumleitung (Versuch): Der umgeleitete Anruf geht jetzt immer mit eindeutiger Absenderangabe (Festnetznummer sichtbar) hinaus. Bisher übernahm er die Angaben des anonymen Anrufers, und die Absenderdaten passten nicht zusammen. Der Anbieter meldete danach "Besetzt".
 
