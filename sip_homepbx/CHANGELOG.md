@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.10.2
+- Behoben: Bei der Fernwahl brach die PIN-Abfrage sofort ab, sodass jede PIN als falsch galt. Der Aufforderungston war falsch angegeben. Die Anlage spielt jetzt einen kurzen Ton und wartet dann auf die Eingabe von PIN und Zielnummer.
+
 ## 0.10.1
 - Behoben: Bei ausgehenden Anrufen war am Telefon (zum Beispiel DECT an der FRITZ!Box) kein Freizeichen zu hören, obwohl der Anruf durchging. Die Anlage erzeugt jetzt selbst ein Freizeichen, bis der Angerufene abnimmt.
 
