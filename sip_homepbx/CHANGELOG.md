@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.10.9
+- Fehlerbehebung: Die Umleitung per SIP-302 aus 0.10.8 funktioniert in dieser Asterisk-Version nicht (Anwendung "Redirect" fehlt). Anrufer hörten dadurch "Rufnummer nicht bekannt". Der Versuch ist wieder entfernt, die Rufumleitung läuft wie in 0.10.7.
+
 ## 0.10.8
 - Rufumleitung (Versuch): Der Anruf wird jetzt zuerst per SIP-Weiterleitung (302) an den Anbieter zurückgegeben, damit dieser die Umleitung selbst ausführt. Klappt das nicht, läuft wie bisher die Umleitung über die Telefonanlage.
 
