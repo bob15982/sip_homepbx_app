@@ -200,8 +200,8 @@ EOT
     if [ -n "${INBOUND}" ]; then
       CID_SET="NoOp()"
       if [ -n "${FIRST_NUMBER}" ]; then CID_SET="Set(CALLERID(num)=${FIRST_NUMBER})"; fi
-      TRUNK_NAME="${TNAME}" INBOUND_DIAL="${INBOUND}" CID_SET="${CID_SET}" FIRST_TRUNK="${FIRST_TRUNK}" \
-        envsubst '${TRUNK_NAME} ${INBOUND_DIAL} ${CID_SET} ${FIRST_TRUNK}' < "${TPL}/inbound.tpl"
+      TRUNK_NAME="${TNAME}" TRUNK_HOST="${THOST}" INBOUND_DIAL="${INBOUND}" CID_SET="${CID_SET}" FIRST_TRUNK="${FIRST_TRUNK}" \
+        envsubst '${TRUNK_NAME} ${TRUNK_HOST} ${INBOUND_DIAL} ${CID_SET} ${FIRST_TRUNK}' < "${TPL}/inbound.tpl"
     else
       echo "exten => _.,1,Hangup()"
     fi
@@ -249,6 +249,12 @@ done
       echo " same => n,Hangup()"
     done
   fi
+  echo
+  echo "; Rufumleitung: Umleitungs-Kennung (Diversion) an den ausgehenden Anruf hängen"
+  echo "[homepbx-div]"
+  echo "exten => s,1,Set(PJSIP_HEADER(add,Diversion)=<sip:\${ARG1}@\${ARG2}>\\;reason=unconditional)"
+  echo " same => n,Return()"
+  echo
   if [ -f "${DIALPLAN}.trunks" ]; then cat "${DIALPLAN}.trunks"; fi
 } > "${DIALPLAN}.new"
 mv "${DIALPLAN}.new" "${DIALPLAN}"

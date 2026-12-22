@@ -26,7 +26,7 @@ exten => _.,1,NoOp(Eingehender Anruf von ${CALLERID(num)} über ${TRUNK_NAME})
  same => n,Set(FNUM=${IF($["${FNUM:0:3}" = "+49"]?0${FNUM:3}:${FNUM})})
  same => n,Set(FNUM=${IF($["${FNUM:0:4}" = "0049"]?0${FNUM:4}:${FNUM})})
  same => n,Set(FNUM=${IF($["${FNUM:0:1}" = "+"]?00${FNUM:1}:${FNUM})})
- same => n,Dial(PJSIP/${FNUM}@trunk-${FIRST_TRUNK},60,r)
+ same => n,Dial(PJSIP/${FNUM}@trunk-${FIRST_TRUNK},60,rb(homepbx-div^s^1(${EXTEN}^${TRUNK_HOST})))
  same => n(done),Hangup()
 ; Fernwahl: PIN abfragen, dann die Zielnummer. Es gelten dieselben Sperren wie intern.
  same => n(remote),Log(NOTICE,Fernwahl: Anruf von ${CID})

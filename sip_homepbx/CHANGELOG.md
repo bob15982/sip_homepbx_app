@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.10.6
+- Rufumleitung (Versuch): Der umgeleitete Anruf trägt jetzt eine Umleitungs-Kennung (SIP-Kopfzeile "Diversion" mit der angerufenen Festnetznummer). Manche Anbieter weisen umgeleitete Anrufe sonst als "Besetzt" ab.
+
 ## 0.10.5
 - Rufumleitung: Die Zielnummer wird vor dem Wählen in die Schreibweise mit 0 umgerechnet (aus +49151… wird 0151…), so wie bei normalen Anrufen. Der Anbieter hatte die Schreibweise mit + abgewiesen („Besetzt").
 - Rufumleitung: Der Anrufer hört jetzt den Rufton, solange die Zielnummer klingelt.
