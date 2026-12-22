@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.10.7
+- Rufumleitung (Versuch): Der umgeleitete Anruf geht jetzt immer mit eindeutiger Absenderangabe (Festnetznummer sichtbar) hinaus. Bisher übernahm er die Angaben des anonymen Anrufers, und die Absenderdaten passten nicht zusammen. Der Anbieter meldete danach "Besetzt".
+
 ## 0.10.6
 - Rufumleitung (Versuch): Der umgeleitete Anruf trägt jetzt eine Umleitungs-Kennung (SIP-Kopfzeile "Diversion" mit der angerufenen Festnetznummer). Manche Anbieter weisen umgeleitete Anrufe sonst als "Besetzt" ab.
 
