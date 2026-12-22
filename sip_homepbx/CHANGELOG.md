@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.10.4
+- Behoben: Nach einem Neustart der App blieben Telefone wie das DECT-Telefon an der FRITZ!Box lange abgemeldet, und Anrufe klingelten dort nicht. Die Nebenstellen melden sich jetzt spätestens alle 5 Minuten neu an und sind nach einem Neustart schnell wieder erreichbar.
+
 ## 0.10.3
 - Fernwahl: Die Aufforderungstöne für PIN und Zielnummer waren zu kurz und gingen am Handy unter. Jetzt piept es wiederholt, bis du die Eingabe beginnst (PIN: hoher Piepton, Zielnummer: tieferer, längerer Ton). Die Anlage wartet nach dem Abnehmen zwei Sekunden, bevor die Töne starten.
 
