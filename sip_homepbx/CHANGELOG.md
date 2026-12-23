@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.13.0
+- Behoben: Sind an einer Nebenstelle mehrere Geräte angemeldet, klingeln jetzt alle (bisher nur eines). Gilt für Anrufe von außen und von Nebenstelle zu Nebenstelle.
+- Behoben: 115, 116117 (ärztlicher Bereitschaftsdienst) und andere 116er-Nummern sowie Ortsnummern ohne Vorwahl ab 4 Stellen gehen jetzt über den Anschluss raus. Eigene Nebenstellen haben Vorrang. Ob Ortsnummern ohne Vorwahl funktionieren, hängt vom Anbieter ab.
+- Neu: Auskunftsnummern (118...) zählen zu den teuren Nummern und sind ohne Freigabe gesperrt.
+- Behoben: Sonderzeichen wie ; oder " in der Bezeichnung einer Nebenstelle zerstören den Anrufernamen nicht mehr.
+- Behoben: Bei "Anrufen" aus Home Assistant sieht die angerufene Nebenstelle die Nummer des Anrufers, nicht mehr ihre eigene.
+- Sicherheit: Mit eingeschaltetem SIP-Protokoll steht die PIN der Fernwahl nicht mehr als Klartext in den Wählplan-Zeilen des Logs.
+
 ## 0.12.0
 - Nicht stören je Nebenstelle: Bei eingehenden Anrufen klingeln Nebenstellen aus der Liste `HOMEPBX_DND` nicht. Sind alle gesperrt, geht der Anruf an den Anrufbeantworter, die Rufumleitung oder bleibt unbeantwortet. Interne Anrufe sind nicht betroffen.
 - Sperrliste: Anrufer aus der Liste `HOMEPBX_BLOCK` werden abgewiesen (die Schreibweise der Nummer ist egal).

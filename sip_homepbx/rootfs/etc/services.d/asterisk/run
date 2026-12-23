@@ -49,6 +49,8 @@ for ((i = 0; i < EXT_COUNT; i++)); do
   PW="$(bashio::config "extensions[${i}].password")"
   [ "${LABEL}" = "null" ] && LABEL=""
   [ "${PW}" = "null" ] && PW=""
+  # Zeichen entfernen, die in der Asterisk-Konfiguration eine eigene Bedeutung haben
+  LABEL="$(printf '%s' "${LABEL}" | tr -d '";<>\\\r\n')"
   [ -z "${LABEL}" ] && LABEL="Nebenstelle ${EXT}"
   if [ -z "${PW}" ]; then
     PW="$(grep "^${EXT}=" "${PW_FILE}" | head -n1 | cut -d= -f2- || true)"
@@ -215,7 +217,16 @@ done
   echo "; HOMEPBX_ALLOW_EMERGENCY auf \"1\" (erlaubt). Ohne Wert ist alles gesperrt."
   echo "; Rufnummer unterdrücken: HOMEPBX_CLIR = \"1\" (von der Integration gesetzt)."
   if [ -n "${FIRST_TRUNK}" ]; then
-    for pat in _0900X. _0137X. _0190X. _+49900X. _+49137X. _+49190X. _0049900X. _0049137X. _0049190X.; do
+    # Eigene Nebenstellen haben Vorrang vor Ortsnummern (Notruf- und Behördennummern ausgenommen)
+    for e in "${EXT_NAMES[@]}"; do
+      case "${e}" in 110|112|115|116???|118*) continue ;; esac
+      echo "exten => ${e},1,Goto(homepbx-ext,${e},1)"
+    done
+    # 115 (Behörden), 116117 (ärztlicher Bereitschaftsdienst), 116116 usw. und Ortsnummern ohne Vorwahl
+    for pat in 115 _116XXX _[2-9]XX.; do
+      echo "exten => ${pat},1,Goto(homepbx-out,\${EXTEN},1)"
+    done
+    for pat in _118X. _0900X. _0137X. _0190X. _+49900X. _+49137X. _+49190X. _0049900X. _0049137X. _0049190X.; do
       echo "exten => ${pat},1,GotoIf(\$[\"\${GLOBAL(HOMEPBX_ALLOW_PREMIUM)}\" = \"1\"]?go)"
       echo " same => n,NoOp(Teures Ziel gesperrt)"
       echo " same => n,Congestion()"
@@ -304,7 +315,8 @@ if [ "${#TRUNK_NAMES[@]}" -gt 0 ]; then
   ) &
 fi
 
+# Stufe 2: ohne Wählplan-Schritte, denn die würden die PIN der Fernwahl zeigen
 VERB=""
-if [ "${SIP_DEBUG}" = "yes" ]; then VERB="-vvv"; fi
+if [ "${SIP_DEBUG}" = "yes" ]; then VERB="-vv"; fi
 # shellcheck disable=SC2086
 exec asterisk -f -U root -G root ${VERB}
