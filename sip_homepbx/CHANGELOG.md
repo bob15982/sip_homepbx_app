@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.12.0
+- Nicht stören je Nebenstelle: Bei eingehenden Anrufen klingeln Nebenstellen aus der Liste `HOMEPBX_DND` nicht. Sind alle gesperrt, geht der Anruf an den Anrufbeantworter, die Rufumleitung oder bleibt unbeantwortet. Interne Anrufe sind nicht betroffen.
+- Sperrliste: Anrufer aus der Liste `HOMEPBX_BLOCK` werden abgewiesen (die Schreibweise der Nummer ist egal).
+- Ansage aus Home Assistant: neuer Wählplan `homepbx-announce` spielt eine erzeugte Sprachdatei auf einer Nebenstelle ab.
+- Anrufen und Auflegen aus Home Assistant laufen über die vorhandene Schnittstelle (keine Änderung nötig).
+
 ## 0.11.0
 - Anrufbeantworter: Wird ein Anruf nicht angenommen, spielt die Anlage nach der eingestellten Wartezeit eine Ansage ab und nimmt die Nachricht auf (bis zu 2 Minuten, Datei in `/share/sip_homepbx/messages`). Ein- und Ausschalten, Wartezeit und Ansage steuert die Integration (Variable `HOMEPBX_AB`).
 - Eigene Ansage: Mit `*99` vom Handy aus aufnehmen, mit `*98` anhören.
