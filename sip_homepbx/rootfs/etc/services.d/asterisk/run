@@ -25,12 +25,13 @@ if [ -z "${ARI_PASSWORD}" ]; then
   ARI_PASSWORD="${GENERATED_ARI_PASSWORD}"
 fi
 
-export ARI_USER ARI_PASSWORD SIP_PORT RTP_START RTP_END SIP_DEBUG
+APP_VERSION="$(bashio::addon.version)"
+export APP_VERSION ARI_USER ARI_PASSWORD SIP_PORT RTP_START RTP_END SIP_DEBUG
 
 mkdir -p "${CONF}" /var/log/asterisk /var/run/asterisk /var/spool/asterisk
 mkdir -p /share/sip_homepbx/messages
 for f in http.conf ari.conf pjsip.conf extensions.conf rtp.conf modules.conf logger.conf; do
-  envsubst '${ARI_USER} ${ARI_PASSWORD} ${SIP_PORT} ${RTP_START} ${RTP_END} ${SIP_DEBUG}' \
+  envsubst '${APP_VERSION} ${ARI_USER} ${ARI_PASSWORD} ${SIP_PORT} ${RTP_START} ${RTP_END} ${SIP_DEBUG}' \
     < "${TPL}/${f}" > "${CONF}/${f}"
 done
 chmod 640 "${CONF}/ari.conf"
@@ -212,6 +213,18 @@ EOT
 done
 
 {
+  if [ -n "${INBOUND}" ]; then
+    echo "; Durchsage an alle anderen Nebenstellen (*80)"
+    echo "exten => *80,1,Gosub(homepbx-dnd,s,1(${INBOUND},,\${CHANNEL(endpoint)}))"
+    echo " same => n,Set(PAGE=\${GOSUB_RETVAL})"
+    echo " same => n,GotoIf(\$[\"\${PAGE}\" = \"PJSIP/none\"]?none)"
+    echo " same => n,Set(CALLERID(name)=Durchsage)"
+    echo " same => n,Page(\${PAGE},b(homepbx-autoanswer^s^1),30)"
+    echo " same => n,Hangup()"
+    echo " same => n(none),Congestion(4)"
+    echo " same => n,Hangup()"
+    echo
+  fi
   echo "; --- Ausgehende Anrufe (erzeugt) ---"
   echo "; Sperren: Die Integration setzt HOMEPBX_ALLOW_INTL, HOMEPBX_ALLOW_PREMIUM und"
   echo "; HOMEPBX_ALLOW_EMERGENCY auf \"1\" (erlaubt). Ohne Wert ist alles gesperrt."

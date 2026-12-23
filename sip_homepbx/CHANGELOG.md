@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.14.0
+- Neu: Durchsage. *80 wählen und sprechen: Alle anderen erreichbaren Nebenstellen klingeln. Telefone, die das unterstützen, nehmen von selbst ab. "Nicht stören" wird beachtet.
+- Neu: Türklingel-Anruf für die Integration ab 0.26.0. Alle gewählten Nebenstellen klingeln, wer abnimmt, hört die Ansage und kann eine Ziffer drücken (zum Beispiel zum Öffnen der Tür).
+- Neu: Ansagen aus Home Assistant klingeln auf allen Geräten einer Nebenstelle.
+- Neu: Die Integration erkennt die Version der App und meldet, wenn ein Update nötig ist.
+- Robuster: Die Töne bei PIN-Abfrage, Wählen (Fernwahl) und Türklingel liegen jetzt als Dateien bei. Damit hängt die Eingabe nicht mehr von der Asterisk-Version ab.
+- Aufgeräumt: Module, die in jedem Start Fehlermeldungen im Protokoll erzeugt haben, werden nicht mehr geladen.
+
 ## 0.13.0
 - Behoben: Sind an einer Nebenstelle mehrere Geräte angemeldet, klingeln jetzt alle (bisher nur eines). Gilt für Anrufe von außen und von Nebenstelle zu Nebenstelle.
 - Behoben: 115, 116117 (ärztlicher Bereitschaftsdienst) und andere 116er-Nummern sowie Ortsnummern ohne Vorwahl ab 4 Stellen gehen jetzt über den Anschluss raus. Eigene Nebenstellen haben Vorrang. Ob Ortsnummern ohne Vorwahl funktionieren, hängt vom Anbieter ab.
