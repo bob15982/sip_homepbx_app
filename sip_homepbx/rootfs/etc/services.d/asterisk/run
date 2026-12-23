@@ -28,6 +28,7 @@ fi
 export ARI_USER ARI_PASSWORD SIP_PORT RTP_START RTP_END SIP_DEBUG
 
 mkdir -p "${CONF}" /var/log/asterisk /var/run/asterisk /var/spool/asterisk
+mkdir -p /share/sip_homepbx/messages
 for f in http.conf ari.conf pjsip.conf extensions.conf rtp.conf modules.conf logger.conf; do
   envsubst '${ARI_USER} ${ARI_PASSWORD} ${SIP_PORT} ${RTP_START} ${RTP_END} ${SIP_DEBUG}' \
     < "${TPL}/${f}" > "${CONF}/${f}"

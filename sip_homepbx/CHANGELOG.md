@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.11.0
+- Anrufbeantworter: Wird ein Anruf nicht angenommen, spielt die Anlage nach der eingestellten Wartezeit eine Ansage ab und nimmt die Nachricht auf (bis zu 2 Minuten, Datei in `/share/sip_homepbx/messages`). Ein- und Ausschalten, Wartezeit und Ansage steuert die Integration (Variable `HOMEPBX_AB`).
+- Eigene Ansage: Mit `*99` vom Handy aus aufnehmen, mit `*98` anhören.
+- Die App erhält Zugriff auf den Ordner `share`.
+
 ## 0.10.9
 - Fehlerbehebung: Die Umleitung per SIP-302 aus 0.10.8 funktioniert in dieser Asterisk-Version nicht (Anwendung "Redirect" fehlt). Anrufer hörten dadurch "Rufnummer nicht bekannt". Der Versuch ist wieder entfernt, die Rufumleitung läuft wie in 0.10.7.
 
