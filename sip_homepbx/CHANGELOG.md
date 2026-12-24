@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.16.0
+- Neu: Annehmen per Benachrichtigung für die Integration ab 0.30.0. Browser, die sich erst während des Klingelns anmelden, bekommen den laufenden Anruf. Ist kein Telefon erreichbar, klingelt es beim Anrufer so lange weiter.
+
 ## 0.15.0
 - Neu: Telefonieren im Browser für die Integration ab 0.29.0. Eine eingebaute Nebenstelle "Dashboard" (70, oder die nächste freie Nummer) nimmt Browser über Home Assistant an. Der Ton ist verschlüsselt. Ihr Passwort wird bei jedem Start neu erzeugt.
 - Sicherheit: Im SIP-Protokoll stehen keine Wählplan-Schritte und Variablen mehr, weil sie die PIN der Fernwahl zeigen konnten.
