@@ -25,27 +25,35 @@ if [ -z "${ARI_PASSWORD}" ]; then
   ARI_PASSWORD="${GENERATED_ARI_PASSWORD}"
 fi
 
+# Nebenstelle für das Telefonieren im Dashboard: erste freie Nummer ab 70
+EXT_COUNT="$(bashio::config 'extensions|length')"
+EXT_NAMES=()
+for ((i = 0; i < EXT_COUNT; i++)); do
+  EXT_NAMES+=("$(bashio::config "extensions[${i}].name")")
+done
+WEB_EXT=70
+while [[ " ${EXT_NAMES[*]} " == *" ${WEB_EXT} "* ]]; do WEB_EXT=$((WEB_EXT + 1)); done
+# Das Passwort gilt nur bis zum nächsten Start, die Integration liest es über ARI
+WEB_KEY="$(openssl rand -hex 24)"
+
 APP_VERSION="$(bashio::addon.version)"
-export APP_VERSION ARI_USER ARI_PASSWORD SIP_PORT RTP_START RTP_END SIP_DEBUG
+export WEB_EXT WEB_KEY APP_VERSION ARI_USER ARI_PASSWORD SIP_PORT RTP_START RTP_END SIP_DEBUG
 
 mkdir -p "${CONF}" /var/log/asterisk /var/run/asterisk /var/spool/asterisk
 mkdir -p /share/sip_homepbx/messages
 for f in http.conf ari.conf pjsip.conf extensions.conf rtp.conf modules.conf logger.conf; do
-  envsubst '${APP_VERSION} ${ARI_USER} ${ARI_PASSWORD} ${SIP_PORT} ${RTP_START} ${RTP_END} ${SIP_DEBUG}' \
+  envsubst '${APP_VERSION} ${WEB_EXT} ${WEB_KEY} ${ARI_USER} ${ARI_PASSWORD} ${SIP_PORT} ${RTP_START} ${RTP_END} ${SIP_DEBUG}' \
     < "${TPL}/${f}" > "${CONF}/${f}"
 done
-chmod 640 "${CONF}/ari.conf"
+chmod 640 "${CONF}/ari.conf" "${CONF}/extensions.conf"
 
 # Nebenstellen aus den Optionen -> pjsip_homepbx.conf
 PW_FILE=/config/extension_passwords.env
 umask 077
 touch "${PW_FILE}"
 : > "${CONF}/pjsip_homepbx.conf"
-EXT_COUNT="$(bashio::config 'extensions|length')"
-EXT_NAMES=()
 for ((i = 0; i < EXT_COUNT; i++)); do
   EXT="$(bashio::config "extensions[${i}].name")"
-  EXT_NAMES+=("${EXT}")
   LABEL="$(bashio::config "extensions[${i}].label")"
   PW="$(bashio::config "extensions[${i}].password")"
   [ "${LABEL}" = "null" ] && LABEL=""
@@ -91,6 +99,39 @@ default_expiration=300
 maximum_expiration=300
 EOT
 done
+# Dashboard (WebRTC im Browser): alle offenen Seiten teilen sich diese Nebenstelle
+cat >> "${CONF}/pjsip_homepbx.conf" <<EOT
+
+[${WEB_EXT}]
+type=endpoint
+context=from-internal
+disallow=all
+allow=opus,g722,alaw,ulaw
+auth=${WEB_EXT}
+aors=${WEB_EXT}
+callerid="Dashboard" <${WEB_EXT}>
+webrtc=yes
+dtls_auto_generate_cert=yes
+direct_media=no
+rewrite_contact=yes
+
+[${WEB_EXT}]
+type=auth
+auth_type=userpass
+username=${WEB_EXT}
+password=${WEB_KEY}
+
+[${WEB_EXT}]
+type=aor
+max_contacts=10
+remove_existing=no
+remove_unavailable=yes
+qualify_frequency=0
+minimum_expiration=60
+default_expiration=120
+maximum_expiration=300
+EOT
+EXT_NAMES+=("${WEB_EXT}")
 chmod 640 "${CONF}/pjsip_homepbx.conf"
 
 # Anschlüsse (Trunks) -> pjsip_homepbx.conf und extensions_homepbx.conf
@@ -328,8 +369,8 @@ if [ "${#TRUNK_NAMES[@]}" -gt 0 ]; then
   ) &
 fi
 
-# Stufe 2: ohne Wählplan-Schritte, denn die würden die PIN der Fernwahl zeigen
+# Stufe 1: ohne Wählplan-Schritte und Variablen, denn die würden Passwort und PIN zeigen
 VERB=""
-if [ "${SIP_DEBUG}" = "yes" ]; then VERB="-vv"; fi
+if [ "${SIP_DEBUG}" = "yes" ]; then VERB="-v"; fi
 # shellcheck disable=SC2086
 exec asterisk -f -U root -G root ${VERB}

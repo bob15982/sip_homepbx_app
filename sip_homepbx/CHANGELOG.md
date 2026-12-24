@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.15.0
+- Neu: Telefonieren im Browser für die Integration ab 0.29.0. Eine eingebaute Nebenstelle "Dashboard" (70, oder die nächste freie Nummer) nimmt Browser über Home Assistant an. Der Ton ist verschlüsselt. Ihr Passwort wird bei jedem Start neu erzeugt.
+- Sicherheit: Im SIP-Protokoll stehen keine Wählplan-Schritte und Variablen mehr, weil sie die PIN der Fernwahl zeigen konnten.
+
 ## 0.14.0
 - Neu: Durchsage. *80 wählen und sprechen: Alle anderen erreichbaren Nebenstellen klingeln. Telefone, die das unterstützen, nehmen von selbst ab. "Nicht stören" wird beachtet.
 - Neu: Türklingel-Anruf für die Integration ab 0.26.0. Alle gewählten Nebenstellen klingeln, wer abnimmt, hört die Ansage und kann eine Ziffer drücken (zum Beispiel zum Öffnen der Tür).
