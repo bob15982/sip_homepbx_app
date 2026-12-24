@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.16.1
+- Behoben: Beim Annehmen per Benachrichtigung bekommt jetzt immer die geöffnete Seite den Anruf, nicht ein anderes offenes Dashboard.
+- Neu: Anrufbeantworter und Rufumleitung warten bis zu 25 Sekunden länger, wenn die Seite zum Annehmen offen ist.
+- Neu: Der Ton im Browser kann auch über IPv6 laufen. Das kann unterwegs das VPN ersparen, wenn Heimnetz und Mobilfunk IPv6 haben.
+- Behoben: Warnung "Unable to open beep" beim Anrufbeantworter.
+
 ## 0.16.0
 - Neu: Annehmen per Benachrichtigung für die Integration ab 0.30.0. Browser, die sich erst während des Klingelns anmelden, bekommen den laufenden Anruf. Ist kein Telefon erreichbar, klingelt es beim Anrufer so lange weiter.
 

@@ -112,6 +112,7 @@ aors=${WEB_EXT}
 callerid="Dashboard" <${WEB_EXT}>
 webrtc=yes
 dtls_auto_generate_cert=yes
+rtp_ipv6=yes
 direct_media=no
 rewrite_contact=yes
 
