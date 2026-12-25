@@ -283,13 +283,13 @@ done
     done
     for pat in _118X. _0900X. _0137X. _0190X. _+49900X. _+49137X. _+49190X. _0049900X. _0049137X. _0049190X.; do
       echo "exten => ${pat},1,GotoIf(\$[\"\${GLOBAL(HOMEPBX_ALLOW_PREMIUM)}\" = \"1\"]?go)"
-      echo " same => n,NoOp(Teures Ziel gesperrt)"
+      echo " same => n,UserEvent(HomePBXBlocked,Reason: teuer,Number: \${EXTEN})"
       echo " same => n,Congestion()"
       echo " same => n(go),Goto(homepbx-out,\${EXTEN},1)"
     done
     for pat in _00X. _+X.; do
       echo "exten => ${pat},1,GotoIf(\$[\"\${GLOBAL(HOMEPBX_ALLOW_INTL)}\" = \"1\"]?go)"
-      echo " same => n,NoOp(Ausland gesperrt)"
+      echo " same => n,UserEvent(HomePBXBlocked,Reason: ausland,Number: \${EXTEN})"
       echo " same => n,Congestion()"
       echo " same => n(go),Goto(homepbx-out,\${EXTEN},1)"
     done
@@ -299,7 +299,7 @@ done
     echo "exten => _0X.,1,Goto(homepbx-out,\${EXTEN},1)"
     for num in 110 112; do
       echo "exten => ${num},1,GotoIf(\$[\"\${GLOBAL(HOMEPBX_ALLOW_EMERGENCY)}\" = \"1\"]?go)"
-      echo " same => n,NoOp(Notruf nicht freigegeben)"
+      echo " same => n,UserEvent(HomePBXBlocked,Reason: notruf,Number: \${EXTEN})"
       echo " same => n,Congestion()"
       echo " same => n(go),Goto(homepbx-out,${num},1)"
     done

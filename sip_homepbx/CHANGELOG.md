@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.17.0
+- Neu: Tippen mehrere Personen auf die Meldung, klingelt es jetzt auf bis zu vier Handys gleichzeitig. Wer zuerst annimmt, bekommt den Anruf.
+- Neu: Wer beim Annehmen die Seite versehentlich schließt und wieder öffnet, bekommt den laufenden Anruf noch einmal.
+- Neu: Gesperrte Ziele (Ausland, teure Nummern, Notruf) meldet die App an die Integration ab 0.32.0. Sie stehen dann mit dem Grund in der Anrufliste.
+
 ## 0.16.1
 - Behoben: Beim Annehmen per Benachrichtigung bekommt jetzt immer die geöffnete Seite den Anruf, nicht ein anderes offenes Dashboard.
 - Neu: Anrufbeantworter und Rufumleitung warten bis zu 25 Sekunden länger, wenn die Seite zum Annehmen offen ist.
